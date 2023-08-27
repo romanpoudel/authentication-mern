@@ -1,36 +1,9 @@
 import express from "express";
-import authModel from "../models/auth.model.js";
-import bcrypt from "bcrypt";
+import AuthController from "../controllers/auth.controller.js";
 
 const loginRouter = express.Router();
+const authController = new AuthController();
 
-loginRouter.post("/", async (req, res) => {
-    const { emailOrUsername, password } = req.body;
-
-    try {
-        const user = await authModel.findOne({
-            $or: [
-                { email: emailOrUsername },
-                { userName: emailOrUsername }
-            ]
-        });
-
-        if (!user) {
-            return res.status(401).json({ message: "Invalid credentials" });
-        }
-
-        const passwordMatch = await bcrypt.compare(password, user.password);
-
-        if (!passwordMatch) {
-            return res.status(401).json({ message: "Invalid credentials" });
-        }
-
-        // Password matches, authentication successful
-        res.status(200).json({ message: "Authentication successful" });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: "Internal server error" });
-    }
-});
+loginRouter.post("/", authController.loginController);
 
 export default loginRouter;
